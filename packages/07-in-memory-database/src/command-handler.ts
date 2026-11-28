@@ -132,10 +132,10 @@ function getOpMsgResponsePayload(payload: OpMsgPayload): OpMsgPayload {
                 firstBatch: collections,
               },
               ok: 1,
-            }
-          }
-        ]
-      }
+            },
+          },
+        ],
+      };
     }
 
     case 'create': {
@@ -152,10 +152,59 @@ function getOpMsgResponsePayload(payload: OpMsgPayload): OpMsgPayload {
             sectionKind: 0,
             document: {
               ok: 1,
-            }
-          }
-        ]
-      }
+            },
+          },
+        ],
+      };
+    }
+
+    case 'insert': {
+      const databaseName = commandBody.$db;
+      const collectionName = commandBody.insert;
+      const documents = commandBody.documents;
+      
+      const database = getDatabase(databaseName);
+      const n = database.insert(collectionName, documents);
+
+      return {
+        _type: 'OP_MSG',
+        flagBits: 0,
+        sections: [
+          {
+            sectionKind: 0,
+            document: {
+              ok: 1,
+              n,
+            },
+          },
+        ],
+      };
+    }
+
+    case 'find': {
+      const databaseName = commandBody.$db;
+      const collectionName = commandBody.find;
+
+      const database = getDatabase(databaseName);
+      const documents = database.find(collectionName);
+
+      return {
+        _type: 'OP_MSG',
+        flagBits: 0,
+        sections: [
+          {
+            sectionKind: 0,
+            document: {
+              ok: 1,
+              cursor: {
+                id: BigInt(0),
+                ns: `${databaseName}.${collectionName}`,
+                firstBatch: documents,
+              },
+            },
+          },
+        ],
+      };
     }
     
     default:

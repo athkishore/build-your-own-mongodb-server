@@ -1,3 +1,5 @@
+import { ObjectId } from "bson";
+
 type Document = { _id: any } & Record<string, any>;
 
 class Database {
@@ -15,6 +17,23 @@ class Database {
     if (!this.collections[name]) {
       this.collections[name] = [];
     }
+  }
+
+  insert(collectionName: string, documents: Document[]): number {
+    if (!this.collections[collectionName]) {
+      this.create(collectionName);
+    }
+
+    for (const document of documents) {
+      if (!document._id) document._id = new ObjectId();
+      this.collections[collectionName]!.push(document);
+    }
+    
+    return documents.length;
+  }
+
+  find(collectionName: string): Document[] {
+    return this.collections[collectionName] ?? [];
   }
 }
 
