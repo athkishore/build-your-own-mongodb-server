@@ -1,5 +1,8 @@
-import { getDatabase, listDatabases } from "./database.js";
+// import { getDatabase, listDatabases } from "./database.js";
+import { dataStore } from "./backend-memory.js";
 import { OpMsgPayload, OpMsgPayloadSection, WireMessage } from "./wire-lib.js";
+
+const { listDatabases, getDatabase } = dataStore;
 
 export function getResponse(message: WireMessage): WireMessage {
   const { header, payload: requestPayload } = message;
