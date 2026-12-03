@@ -1,5 +1,5 @@
 // import { getDatabase, listDatabases } from "./database.js";
-import { dataStore } from "./backend-memory.js";
+import { dataStore } from "./backend-sqlite.js";
 import { OpMsgPayload, OpMsgPayloadSection, WireMessage } from "./wire-lib.js";
 
 const { listDatabases, getDatabase } = dataStore;

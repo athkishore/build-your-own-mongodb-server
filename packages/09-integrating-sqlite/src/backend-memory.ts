@@ -8,17 +8,17 @@ class InMemoryDatabase implements Database {
     this.collections = collections;
   }
 
-  listCollections() {
+  listCollections = () => {
     return Object.keys(this.collections).map(name => ({ name }))
   }
 
-  create(name: string) {
+  create = (name: string) => {
     if (!this.collections[name]) {
       this.collections[name] = [];
     }
   }
 
-  insert(collectionName: string, documents: Document[]): number {
+  insert = (collectionName: string, documents: Document[]) => {
     if (!this.collections[collectionName]) {
       this.create(collectionName);
     }
@@ -31,7 +31,7 @@ class InMemoryDatabase implements Database {
     return documents.length;
   }
 
-  find(collectionName: string): Document[] {
+  find = (collectionName: string) => {
     return this.collections[collectionName] ?? [];
   }
 }
@@ -45,7 +45,7 @@ class InMemoryDataStore implements DataStore {
     }
   }
 
-  getDatabase(name: string): Database {
+  getDatabase = (name: string) => {
     let db = this.databases[name];
     if (!this.databases[name]) {
       db = new InMemoryDatabase();
@@ -55,7 +55,7 @@ class InMemoryDataStore implements DataStore {
     return db!;
   }
 
-  listDatabases() {
+  listDatabases = () => {
     return Object.keys(this.databases).map(name => ({ name }));
   }
 }

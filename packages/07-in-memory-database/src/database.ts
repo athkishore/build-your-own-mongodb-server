@@ -9,17 +9,17 @@ class Database {
     this.collections = collections;
   }
 
-  listCollections() {
+  listCollections = () => {
     return Object.keys(this.collections).map(name => ({ name }))
   }
 
-  create(name: string) {
+  create = (name: string) => {
     if (!this.collections[name]) {
       this.collections[name] = [];
     }
   }
 
-  insert(collectionName: string, documents: Document[]): number {
+  insert = (collectionName: string, documents: Document[]) => {
     if (!this.collections[collectionName]) {
       this.create(collectionName);
     }
@@ -32,7 +32,7 @@ class Database {
     return documents.length;
   }
 
-  find(collectionName: string): Document[] {
+  find = (collectionName: string) => {
     return this.collections[collectionName] ?? [];
   }
 }
