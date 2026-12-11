@@ -121,7 +121,37 @@ function mongo_match(docJSON: string, filterJSON: string): number {
           return [...acc, el];
         }
       }, [] as string[]);
+
+    let pathIndex = 0;
+    let segment = pathSegments[pathIndex];
+
+    if (!segment) return false;
+
+    function check(doc: any, segment: string, pathIndex: number): boolean {
+      let subdoc = segment.includes('.')
+        ? segment.split('.').reduce((acc, el) => !isNaN(Number(el)) ? acc?.[Number(el)] : acc?.[el], doc)
+        : doc[segment];
+
+      if (pathIndex < pathSegments.length - 1) {
+        const nextSegment = pathSegments[pathIndex + 1];
+        if (!nextSegment) return false;
+
+        if (Array.isArray(subdoc)) {
+          for (const el of subdoc) {
+            const result = check(el, nextSegment, pathIndex + 1);
+            if (result) return true;
+          }
+          return false;
+        } else if (subdoc && typeof subdoc === 'object') {
+          return check(subdoc, nextSegment, pathIndex + 1);
+        } else {
+          return false;
+        }
+      } else {
+        return doc[segment] === value;
+      }
+    }
     
-    return pathSegments.length === 1 ? doc[path] === value;
+    return segment ? check(doc, segment, 0) : false;
   }) ? 1 : 0;
 }
