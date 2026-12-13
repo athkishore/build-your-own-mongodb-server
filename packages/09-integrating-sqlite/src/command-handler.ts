@@ -2,8 +2,6 @@
 import { dataStore } from "./backend-sqlite.js";
 import { OpMsgPayload, OpMsgPayloadSection, WireMessage } from "./wire-lib.js";
 
-const { listDatabases, getDatabase } = dataStore;
-
 export function getResponse(message: WireMessage): WireMessage {
   const { header, payload: requestPayload } = message;
   const { opCode, requestID } = header;
@@ -110,7 +108,7 @@ function getOpMsgResponsePayload(payload: OpMsgPayload): OpMsgPayload {
           {
             sectionKind: 0,
             document: {
-              databases: listDatabases(),
+              databases: dataStore.listDatabases(),
               ok: 1,
             },
           },
@@ -119,7 +117,7 @@ function getOpMsgResponsePayload(payload: OpMsgPayload): OpMsgPayload {
     }
 
     case 'listCollections': {
-      const database = getDatabase(commandBody.$db);
+      const database = dataStore.getDatabase(commandBody.$db);
       const collections = database.listCollections();
 
       return {
@@ -144,7 +142,7 @@ function getOpMsgResponsePayload(payload: OpMsgPayload): OpMsgPayload {
     case 'create': {
       const databaseName = commandBody.$db;
       const collectionName = commandBody.create;
-      const database = getDatabase(databaseName);
+      const database = dataStore.getDatabase(databaseName);
       database.create(collectionName);
 
       return {
@@ -166,7 +164,7 @@ function getOpMsgResponsePayload(payload: OpMsgPayload): OpMsgPayload {
       const collectionName = commandBody.insert;
       const documents = commandBody.documents;
       
-      const database = getDatabase(databaseName);
+      const database = dataStore.getDatabase(databaseName);
       const n = database.insert(collectionName, documents);
 
       return {
@@ -188,7 +186,7 @@ function getOpMsgResponsePayload(payload: OpMsgPayload): OpMsgPayload {
       const databaseName = commandBody.$db;
       const collectionName = commandBody.find;
 
-      const database = getDatabase(databaseName);
+      const database = dataStore.getDatabase(databaseName);
       const documents = database.find(collectionName);
 
       return {

@@ -15,7 +15,7 @@ class SQLiteDatabase implements Database {
     this.db = new BetterSQLiteDB(`${dbPath}/${dbName}.sqlite`);
   }
 
-  listCollections = () => {
+  listCollections() {
     const listCollectionsStmt 
       = this.db.prepare(`SELECT name from sqlite_master WHERE type = 'table'`);
     
@@ -23,7 +23,7 @@ class SQLiteDatabase implements Database {
     return result;
   }
 
-  create = (name: string) => {
+  create(name: string) {
     const createStmt = this.db.prepare(`\
 CREATE TABLE IF NOT EXISTS ${name} (
   doc TEXT,
@@ -33,7 +33,7 @@ CREATE TABLE IF NOT EXISTS ${name} (
     createStmt.run();  
   }
 
-  insert = (collectionName: string, documents: Document[]) => {
+  insert(collectionName: string, documents: Document[]) {
     const insertStmt
       = this.db.prepare(`INSERT INTO ${collectionName} (doc) VALUES (json(?))`);
 
@@ -48,7 +48,7 @@ CREATE TABLE IF NOT EXISTS ${name} (
     return documents.length;
   }
 
-  find = (collectionName: string) => {
+  find(collectionName: string) {
     const findStmt
       = this.db.prepare(`SELECT doc FROM ${collectionName}`);
 
@@ -84,7 +84,7 @@ class SQLiteDataStore implements DataStore {
     }
   }
 
-  getDatabase = (name: string) => {
+  getDatabase(name: string) {
     let db = this.databases[name];
     if (!db) {
       db = new SQLiteDatabase(this.dbPath, name);
@@ -94,7 +94,7 @@ class SQLiteDataStore implements DataStore {
     return db;
   }
 
-  listDatabases = () => {
+  listDatabases() {
     return Object.keys(this.databases).map(name => ({ name }));
   }
 }
